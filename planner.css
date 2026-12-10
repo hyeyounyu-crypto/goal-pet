@@ -515,3 +515,10 @@ hr.sep { border:0; border-top:1px solid var(--line); margin:18px 0 14px; }
 
 /* 스크롤 힌트 그림자는 쓰지 않아요 */
 .tasks::before, .tasks::after, .mtasks::before, .mtasks::after, main::before, main::after, aside::before, aside::after { display:none !important; }
+
+/* 꾹 눌러 끌기 */
+.task { -webkit-user-select:none; user-select:none; }
+.task.dragging { opacity:.3; }
+.task.ghost { box-shadow:0 8px 22px rgba(0,0,0,.16); transform:rotate(-1.2deg) scale(1.02); opacity:.95; transition:none; }
+body.dragmode, body.dragmode * { cursor:grabbing !important; }
+.day.dropping { background:var(--soft); }

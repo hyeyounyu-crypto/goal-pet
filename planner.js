@@ -43,7 +43,7 @@ function h(tag, props, ...kids) {
 function save() { api.save(data); }
 
 // ---------- 통계 ----------
-const tasksOn = (k) => data.tasks.filter((t) => t.date === k);
+const tasksOn = (k) => data.tasks.filter((t) => t.date === k).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));   // 끝낸 할 일은 아래로 (나머지는 원래 순서 유지)
 const isComplete = (k) => { const t = tasksOn(k); return t.length > 0 && t.every((x) => x.done); };
 function range() {
   if (view === 'week') { const s = mondayOf(anchor); return [s, addDays(s, 6)]; }
@@ -365,14 +365,62 @@ function taskEl(t) {
     const i = data.categories.findIndex((x) => x.id === t.cat);
     t.cat = data.categories.length ? data.categories[(i + 1) % data.categories.length].id : null; save(); render();
   };
-  return h('li', { class: 'task' + (t.done ? ' done' : '') + (justChecked === t.id ? ' pop' : '') + (justAdded === t.id ? ' new' : ''), style: `--c:${c.color}`, draggable: true,
-      ondragstart: (e) => e.dataTransfer.setData('text/plain', t.id) },
+  const li = h('li', { class: 'task' + (t.done ? ' done' : '') + (justChecked === t.id ? ' pop' : '') + (justAdded === t.id ? ' new' : ''), style: `--c:${c.color}`, 'data-id': t.id },
     h('button', { class: 'check', title: '완료', onclick: (e) => toggle(t, e.currentTarget) }),
     span,
     h('div', { class: 'tctl' },                      // 우측 좁은 컨트롤 영역: 카테고리 · 미루기 · 삭제
       h('button', { class: 'cdot', title: `${c.name} (클릭하면 카테고리 변경)`, onclick: cycleCat }),
       t.done ? h('span', { class: 'gap' }) : h('button', { class: 'push', title: '내일로 미루기', onclick: (e) => { e.stopPropagation(); pushTask(t); } }, '→'),
       h('button', { class: 'del', title: '삭제', onclick: () => { data.tasks = data.tasks.filter((x) => x !== t); save(); render(); } }, '✕')));
+  attachDrag(li, t);
+  return li;
+}
+// 꾹 누른 뒤 끌어서 순서/날짜 바꾸기 (0.35초 눌러야 잡혀요. 그냥 클릭은 수정)
+function attachDrag(li, t) {
+  let timer = null, sx = 0, sy = 0, st = null;
+  const cleanup = () => { clearTimeout(timer); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cancel); };
+  const begin = () => {
+    const r = li.getBoundingClientRect(), ghost = li.cloneNode(true);
+    ghost.classList.add('ghost'); ghost.style.cssText += `;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;z-index:60;pointer-events:none;`;
+    document.body.append(ghost); li.classList.add('dragging'); document.body.classList.add('dragmode');
+    st = { ghost, dx: sx - r.left, dy: sy - r.top };
+  };
+  const place = (x, y) => {
+    const hit = document.elementFromPoint(x, y), day = hit && hit.closest('.day'); if (!day) return;
+    document.querySelectorAll('.day.dropping').forEach((d) => { if (d !== day) d.classList.remove('dropping'); }); day.classList.add('dropping');
+    const ul = day.querySelector('.tasks'); if (!ul) return;
+    const others = [...ul.querySelectorAll('li.task')].filter((o) => o !== li);
+    const next = others.find((o) => { const b = o.getBoundingClientRect(); return y < b.top + b.height / 2; });
+    if (next) { if (li.nextElementSibling !== next) ul.insertBefore(li, next); } else if (ul.lastElementChild !== li) ul.append(li);
+  };
+  const move = (e) => {
+    if (!st) { if (Math.hypot(e.clientX - sx, e.clientY - sy) > 6) { clearTimeout(timer); cleanup(); } return; }   // 누르기 전에 움직이면 드래그 아님
+    st.ghost.style.left = e.clientX - st.dx + 'px'; st.ghost.style.top = e.clientY - st.dy + 'px'; place(e.clientX, e.clientY);
+  };
+  const finish = (ok) => {
+    const s = st; cleanup(); if (!s) return; st = null;
+    s.ghost.remove(); document.body.classList.remove('dragmode');
+    document.querySelectorAll('.day.dropping').forEach((d) => d.classList.remove('dropping'));
+    if (ok) {
+      const day = li.closest('.day'), nx = li.nextElementSibling && data.tasks.find((x) => x.id === li.nextElementSibling.dataset.id);
+      if (day) {
+        data.tasks = data.tasks.filter((x) => x !== t); t.date = day.dataset.date;
+        const at = nx ? data.tasks.indexOf(nx) : -1;
+        if (at >= 0) data.tasks.splice(at, 0, t); else data.tasks.push(t);
+        save();
+      }
+    }
+    const swallow = (ev) => ev.stopPropagation(); window.addEventListener('click', swallow, true);   // 놓을 때 생기는 클릭이 '수정'으로 이어지지 않게
+    setTimeout(() => window.removeEventListener('click', swallow, true), 150);
+    setTimeout(render, 0);
+  };
+  const up = () => finish(true), cancel = () => finish(false);
+  li.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('button, input')) return;
+    sx = e.clientX; sy = e.clientY; st = null; cleanup();
+    timer = setTimeout(begin, 350);
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cancel);
+  });
 }
 function pushTask(t) {                       // 다음 날로 미루기 (횟수 기록)
   const [y, m, d] = t.date.split('-').map(Number), n = new Date(y, m - 1, d + 1), p = (v) => String(v).padStart(2, '0');

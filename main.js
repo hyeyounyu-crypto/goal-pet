@@ -337,7 +337,7 @@ function createPet() {
   const { workArea } = screen.getPrimaryDisplay();
   win = new BrowserWindow({
     icon: path.join(__dirname, 'icon.ico'),
-    x: workArea.x, y: workArea.y, width: workArea.width, height: workArea.height,
+    x: workArea.x, y: workArea.y, width: workArea.width - 2, height: workArea.height - 2,   // 화면을 '완전히' 덮지 않게 2px 작게: 크롬이 자기 창이 가려졌다고 착각해 영상·화면을 멈추는 걸 막아요
     transparent: true, frame: false, resizable: false, movable: false,
     hasShadow: false, skipTaskbar: true, focusable: false, alwaysOnTop: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), autoplayPolicy: 'no-user-gesture-required' },
@@ -505,7 +505,7 @@ app.whenReady().then(() => {
   powerMonitor.on('resume', () => popPet(true));
   screen.on('display-metrics-changed', () => {
     if (!win || win.isDestroyed()) return;
-    win.setBounds(screen.getPrimaryDisplay().workArea);
+    { const wa = screen.getPrimaryDisplay().workArea; win.setBounds({ x: wa.x, y: wa.y, width: wa.width - 2, height: wa.height - 2 }); }
     popPet(true);
   });
 });
