@@ -33,7 +33,7 @@ const DEFAULT_ALLOW = 'playlist, 플레이리스트, 노래, 음악, 가사, lyr
 const DEFAULT_NAG = { enabled: true, mode: 'normal', words: DEFAULT_WORDS, allow: DEFAULT_ALLOW, kill: 0, flash: 2, sound: 3 };
 const DEFAULT_HEART = { on: true, mode: 'text', text: '♥', size: 18, x: 0, y: 0, color: '#111111' };   // 쓰다듬을 때 올라오는 하트
 const DEFAULT_REST = { on: true, mode: 'text', text: 'z', size: 22, x: 62, y: -8, color: '#9a9a9a' };   // 휴식 중 떠오르는 z z z 효과
-const DEFAULT_BUBBLE = { bg: '#ffffff', color: '#111111', border: '#111111', bw: 1, size: 14, radius: 14, pattern: 'none', anMode: 'text', anText: '💢', pc: '#111111', po: 12, ps: 10, angryShape: 'burst', an: true, ax: 26, ay: -4, as: 34 };
+const DEFAULT_BUBBLE = { bg: '#ffffff', color: '#111111', border: '#111111', bw: 1, size: 14, radius: 14, pattern: 'none', anMode: 'text', anText: '💢', anColor: '#e5483b', pc: '#111111', po: 12, ps: 10, angryShape: 'burst', an: true, ax: 26, ay: -4, as: 34 };
 const DEFAULT_LINES = {
   nag1: ['어? 뭐 보고 있어 👀', '잠깐, 그거 목표랑 상관있는 거야?', '{app}… 지금 봐도 되는 거야?'],
   nag2: ['오늘 목표 "{task}" 잊은 거 아니지?', '슬슬 돌아가자… "{task}" 하러!', '{n}분째 딴짓이야 🤨', '아직 할 일이 {left}개나 남았어!'],

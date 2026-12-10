@@ -146,8 +146,8 @@ function applyBubble(b) {
     s.setProperty('--bb-pi', img); s.setProperty('--bb-pia', imgA); s.setProperty('--bb-psz', sz); }
   burstColor = b.color || '#111111'; angryShape = b.angryShape === 'round' ? 'round' : 'burst';
   angerCfg.on = b.an !== false; angerCfg.x = b.ax == null ? 26 : Number(b.ax); angerCfg.y = b.ay == null ? -4 : Number(b.ay); angerCfg.s = b.as == null ? 34 : Number(b.as);
-  angerCfg.mode = b.anMode === 'img' ? 'img' : 'text'; angerCfg.text = b.anText || '💢';
-  angerEl.style.fontSize = angerCfg.s + 'px';
+  angerCfg.mode = b.anMode === 'img' ? 'img' : 'text'; angerCfg.text = b.anText || '💢'; angerCfg.color = b.anColor || '#e5483b';
+  angerEl.style.fontSize = angerCfg.s + 'px'; angerEl.style.color = angerCfg.color;   // 💢 이모지는 색이 안 바뀌고, 직접 입력한 글자만 이 색이 적용돼요
   s.setProperty('--bb-fs', b.size + 'px'); s.setProperty('--bb-ff', "'Pretendard','Malgun Gothic',sans-serif");
 }
 function applySettings(st) {

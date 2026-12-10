@@ -117,7 +117,7 @@ function renderChar() {
 
   // ── 3. 효과 (왼쪽 버튼으로 휴식 / 화남 전환) ──
   const R = Object.assign({ on: true, mode: 'text', text: 'z', size: 22, x: 62, y: -8, color: '#9a9a9a' }, settings.rest || {});
-  const B = Object.assign({ an: true, anMode: 'text', anText: '💢', as: 34, ax: 26, ay: -4 }, settings.bubble || {});
+  const B = Object.assign({ an: true, anMode: 'text', anText: '💢', anColor: '#e5483b', as: 34, ax: 26, ay: -4 }, settings.bubble || {});
   const Hh = Object.assign({ on: true, mode: 'text', text: '♥', size: 18, x: 0, y: 0, color: '#111111' }, settings.heart || {});
   const upH = (q) => { settings.heart = Object.assign({}, settings.heart, q); api.setHeart(q); };
   const upR = (q) => { settings.rest = Object.assign({}, settings.rest, q); api.setRest(q); };
@@ -163,7 +163,8 @@ function renderChar() {
       h('div', { class: 'fxHead' }, B.an !== false ? modeSeg(B.anMode, (v) => { upB({ anMode: v }); redo(); }) : h('span'), toggle(B.an !== false, (v) => { upB({ an: v }); redo(); })),
       ...(B.an !== false ? [
         B.anMode === 'img' ? fxSlot('fxanger', '머리 위에 뜨는 이미지', redo)
-          : h('div', { class: 'row2' }, h('input', { class: 'grow', value: B.anText, maxlength: 8, placeholder: '💢', oninput: (e) => { upB({ anText: e.target.value }); redo2(); } })),
+          : h('div', { class: 'row2' }, h('input', { class: 'grow', value: B.anText === '💢' ? '' : B.anText, maxlength: 8, placeholder: '💢 (비워두면 기본)', oninput: (e) => { upB({ anText: e.target.value }); redo2(); } }),
+              h('input', { type: 'color', title: '색 (직접 입력한 글자에만 적용)', value: B.anColor || '#e5483b', oninput: (e) => { upB({ anColor: e.target.value }); redo2(); } })),
         sl('크기', B, upB, 'as', 16, 72, 'px'), sl('가로', B, upB, 'ax', -50, 90, '%'), sl('세로', B, upB, 'ay', -60, 60, '%'),
         h('button', { type: 'button', class: 'ghost', onclick: () => api.testAngry() }, '미리보기 (캐릭터에 바로 나와요)')] : [])];
   }
