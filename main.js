@@ -399,7 +399,7 @@ ipcMain.on('win-minimize', (e) => { const w = BrowserWindow.fromWebContents(e.se
 ipcMain.on('win-toggle-max', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) (w.isMaximized() ? w.unmaximize() : w.maximize()); });
 ipcMain.on('win-close', (e) => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.close(); });
 ipcMain.on('set-pin', (e, pin) => { const w = BrowserWindow.fromWebContents(e.sender); if (w && !w.isDestroyed()) w.setAlwaysOnTop(!!pin, 'floating'); });
-ipcMain.on('test-rest', () => { if (!win || win.isDestroyed()) return; win.webContents.send('nag', { level: -1, rest: 6000, text: '쉬는 중~', flash: false, sound: false }); setTimeout(() => { if (win && !win.isDestroyed()) win.webContents.send('nag', { level: -1, restEnd: true, text: '', flash: false, sound: false }); }, 6000); });
+ipcMain.on('test-rest', () => { if (!win || win.isDestroyed()) return; win.webContents.send('nag', { level: -1, rest: 6000, text: '쉬는 중~', flash: false, sound: false }); setTimeout(() => { if (win && !win.isDestroyed()) win.webContents.send('nag', { level: -1, restEnd: true, text: '쉬는 시간 끝!', flash: false, sound: false }); }, 6000); });
 ipcMain.on('test-angry', () => { if (win && !win.isDestroyed()) win.webContents.send('nag', { level: 3, text: '지금 뭐 하는 거야!!', flash: false, sound: false, test: true }); });
 ipcMain.on('set-ignore', (_e, ignore) => {
   if (!win) return;

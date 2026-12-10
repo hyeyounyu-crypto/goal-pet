@@ -89,6 +89,7 @@ let walkDir = 1;
 // ===== 말풍선 / 표정 =====
 let bubbleTimer = null;
 function say(text, ms = 1500, angry = false) {
+  if (text == null || String(text).trim() === '') return;     // 멘트가 비어 있으면 빈 말풍선을 띄우지 않아요
   bubble.classList.toggle('angry', angry);
   bubble.textContent = text;
   bubble._ey = 0; bubble._ex = 0;
