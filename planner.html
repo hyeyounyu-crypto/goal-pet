@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>나의 플래너</title>
+<link rel="stylesheet" href="planner.css">
+</head>
+<body>
+<div id="titlebar"><span class="ttl">PLANNER</span><span class="sp"></span>
+  <button id="wMin" title="메모지로 줄이기">–</button><button id="wMax" title="크게 / 작게">☐</button><button id="wClose" title="닫기">✕</button></div>
+<canvas id="fx"></canvas>
+<button id="sideTab" class="sidetab" title="카테고리">카테고리</button>
+<div id="memo"></div>
+<div id="app">
+  <header>
+    <div class="title"><span class="kicker">MY PLANNER</span><h1 id="rangeLabel"></h1></div>
+    <div class="tabs"><button data-view="week">주간</button><button data-view="month">월간</button></div>
+    <div class="nav"><button id="prev">‹</button><button id="today">오늘</button><button id="next">›</button></div>
+    <div class="stats">
+      <div id="streak" class="streak"></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <div id="statText" class="stattext"></div>
+    </div>
+    <button id="openSet" class="iconbtn" title="설정">⚙</button>
+  </header>
+  <div class="body">
+    <aside id="side">
+      <h3>카테고리</h3>
+      <ul id="cats"></ul>
+      <button id="addCat" class="ghost">+ 카테고리 추가</button>
+    </aside>
+    <main id="main"></main>
+  </div>
+</div>
+
+<dialog id="setDlg">
+  <div class="dlgin">
+    <div class="dlghead"><h2>설정</h2><span id="saveNote" class="savenote">저장됨 ✓</span><button id="setClose" class="xbtn" title="닫기">✕</button></div>
+    <nav class="dtabs" id="dtabs"><button data-t="nag" class="on">잔소리</button><button data-t="lines">멘트</button><button data-t="bubble">말풍선</button><button data-t="char">캐릭터</button></nav>
+    <div class="dpane on" data-p="nag"><div id="nagBox"></div></div>
+    <div class="dpane" data-p="lines"><div id="linesBox"></div></div>
+    <div class="dpane" data-p="bubble"><div id="bubbleBox"></div></div>
+    <div class="dpane" data-p="char"><div id="charBox"></div></div>
+  </div>
+</dialog>
+
+<dialog id="catDlg">
+  <form method="dialog" id="catForm">
+    <h2 id="catTitle">카테고리</h2>
+    <label>이름<input id="catName" maxlength="12" autocomplete="off"></label>
+    <div class="lbl">색상</div>
+    <div id="swatches"></div>
+    <label>나중에 쓸 허용 앱/키워드 <small>(쉼표로 구분 · 예: figma, vscode, notion)</small>
+      <input id="catKeys" autocomplete="off"></label>
+    <div class="row">
+      <button type="button" id="catDel" class="danger">삭제</button>
+      <span class="sp"></span>
+      <button type="button" id="catCancel" class="ghost">취소</button>
+      <button type="submit" id="catSave" class="primary">저장</button>
+    </div>
+  </form>
+</dialog>
+<script src="planner.js"></script>
+</body>
+</html>

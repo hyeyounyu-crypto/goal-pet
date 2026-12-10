@@ -1,0 +1,31 @@
+name: Release
+
+# v1.0.0 같은 태그를 올리면 Windows 설치 파일을 만들어서 Releases에 붙여줘요.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --win nsis --publish never
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/GoalPet-Setup-*.exe
+          generate_release_notes: true
+          body: |
+            ## 설치 방법
+            `GoalPet-Setup-*.exe`를 받아 실행하세요.
+
+            서명되지 않은 앱이라 처음엔 "Windows의 PC 보호" 창이 뜰 수 있어요.
+            **추가 정보 → 실행**을 누르면 설치돼요. (소스는 이 저장소에 공개되어 있어요)
