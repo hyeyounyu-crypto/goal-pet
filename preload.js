@@ -25,6 +25,8 @@ contextBridge.exposeInMainWorld('api', {
   pickImage: (slot) => ipcRenderer.invoke('pick-image', slot),
   clearImage: (slot) => ipcRenderer.invoke('clear-image', slot),
   setSize: (n) => ipcRenderer.send('set-size', n),
+  setHeart: (n) => ipcRenderer.send('set-heart', n),
+  testHeart: () => ipcRenderer.send('test-heart'),
   setRest: (n) => ipcRenderer.send('set-rest', n),
   setNag: (n) => ipcRenderer.send('set-nag', n),
   setBubble: (n) => ipcRenderer.send('set-bubble', n),

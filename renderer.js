@@ -158,6 +158,7 @@ function applySettings(st) {
     if (st.lines.rest && st.lines.rest.length) restLines = st.lines.rest;
     if (st.lines.brush && st.lines.brush.length) brushLines = st.lines.brush;
   }
+  if (st && st.heart) heartCfg = Object.assign({}, heartCfg, st.heart);
   if (st && st.rest) { zzzCfg = Object.assign({}, zzzCfg, st.rest); zzzSync(); }
   skins = (st && st.images) || {}; SIZE = (st && st.size) || 120; skinSrc = '';
   { const asp = angerEl.querySelector('span'), want = angerCfg.mode === 'img' ? (skins.fxanger || '') : '', key = want || ('t:' + angerCfg.text);   // 빠직 효과: 글자 또는 이미지
@@ -378,6 +379,7 @@ function beep(level) {
   } catch (e) { /* 소리 실패는 무시 */ }
 }
 function onNag(n) {
+  if (n.heart) { setFace('pet', 1800); for (let i = 0; i < 6; i++) setTimeout(heartUp, i * 260); return; }   // 설정의 '미리보기'
   if (n.level >= 1 && !n.test) scoldUntil = performance.now() + (n.level >= 3 ? 20000 : 8000);   // 잔소리 중엔 쓰다듬어도 안 풀림
   if (n.level >= 1 && !dragging) { if (n.flash) flashScreen(n.level); if (n.sound) beep(n.level); }
   if (n.restEnd) { restUntil = 0; setFace('normal'); say(n.text, 3500); return; }   // 쉬는 시간 끝
@@ -526,9 +528,12 @@ function furSound() {                       // 털 쓸리는 소리: 짧은 노�
     s.connect(f); f.connect(g); g.connect(actx.destination); s.start();
   } catch (e) { /* 소리 실패는 무시 */ }
 }
+let heartCfg = { on: true, mode: 'text', text: '♥', size: 18, x: 0, y: 0, color: '#ff5d7a' };
 function heartUp() {
-  const el = document.createElement('div'); el.className = 'heart'; el.textContent = '❤';
-  el.style.left = (x + (Math.random() - 0.5) * SIZE * 0.7) + 'px'; el.style.top = (y - SIZE * 0.95) + 'px';
+  if (!heartCfg.on) return;
+  const el = document.createElement('div'); el.className = 'heart'; el.style.fontSize = heartCfg.size + 'px'; el.style.color = heartCfg.color;
+  if (heartCfg.mode === 'img' && skins.fxheart) { const im = new Image(); im.src = skins.fxheart; im.style.cssText = `height:${heartCfg.size * 1.3}px;display:block`; el.append(im); } else el.textContent = heartCfg.text || '';
+  el.style.left = (x + (Math.random() - 0.5) * SIZE * 0.7 + (SIZE * heartCfg.x) / 100) + 'px'; el.style.top = (y - SIZE * 0.95 + (SIZE * heartCfg.y) / 100) + 'px';
   document.body.appendChild(el); setTimeout(() => el.remove(), 1200);
 }
 function brushOff(now) {                    // 잔소리 중엔 절대 안 달래짐 → 뿌리치고 튕겨 나감

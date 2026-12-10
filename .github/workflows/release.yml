@@ -22,7 +22,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/GoalPet-Setup-*.exe
-          generate_release_notes: true
+          generate_release_notes: false
           body: |
             ## 설치 방법
             `GoalPet-Setup-*.exe`를 받아 실행하세요.

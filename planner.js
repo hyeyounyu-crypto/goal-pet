@@ -4,7 +4,7 @@ const rawApi = window.api;
 let noteT = null;
 const flashSaved = () => { const n = document.getElementById('saveNote'); if (!n) return; n.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(() => n.classList.remove('show'), 1700); };
 const api = Object.assign({}, rawApi);              // 설정을 바꾸는 호출이 끝나면 "저장됨 ✓"을 잠깐 보여줌
-for (const k of ['setNag', 'setBubble', 'setLines', 'setSize', 'setRest', 'pickImage', 'clearImage']) {
+for (const k of ['setNag', 'setBubble', 'setLines', 'setSize', 'setRest', 'setHeart', 'pickImage', 'clearImage']) {
   const f = rawApi[k]; api[k] = (...a) => { const r = f(...a); Promise.resolve(r).then(flashSaved); return r; };
 }
 window.addEventListener('error', (e) => { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;background:#fee;color:#900;padding:8px;font:12px monospace;z-index:99'; d.textContent = '오류: ' + e.message; document.body.append(d); });
@@ -116,6 +116,8 @@ function renderChar() {
   // ── 3. 효과 (왼쪽 버튼으로 휴식 / 화남 전환) ──
   const R = Object.assign({ on: true, mode: 'text', text: 'z', size: 22, x: 62, y: -8, color: '#9a9a9a' }, settings.rest || {});
   const B = Object.assign({ an: true, anMode: 'text', anText: '💢', as: 34, ax: 26, ay: -4 }, settings.bubble || {});
+  const Hh = Object.assign({ on: true, mode: 'text', text: '♥', size: 18, x: 0, y: 0, color: '#ff5d7a' }, settings.heart || {});
+  const upH = (q) => { settings.heart = Object.assign({}, settings.heart, q); api.setHeart(q); };
   const upR = (q) => { settings.rest = Object.assign({}, settings.rest, q); api.setRest(q); };
   const upB = (q) => { settings.bubble = Object.assign({}, settings.bubble, q); api.setBubble(q); };
   const sl = (label, get, set, key, min, max, unit) => { const v = h('span', null, get[key] + unit);
@@ -145,6 +147,15 @@ function renderChar() {
               h('input', { type: 'color', title: '색', value: R.color, oninput: (e) => { upR({ color: e.target.value }); redo2(); } })),
         sl('크기', R, upR, 'size', 10, 48, 'px'), sl('가로', R, upR, 'x', 0, 120, '%'), sl('세로', R, upR, 'y', -60, 60, '%'),
         h('button', { type: 'button', class: 'ghost', onclick: () => api.testRest && api.testRest() }, '미리보기 (캐릭터에 바로 나와요)')] : [])];
+  } else if (fxTab === 'heart') {
+    pane = [
+      h('div', { class: 'fxHead' }, Hh.on ? modeSeg(Hh.mode, (v) => { upH({ mode: v }); redo(); }) : h('span'), toggle(Hh.on, (v) => { upH({ on: v }); redo(); })),
+      ...(Hh.on ? [
+        Hh.mode === 'img' ? fxSlot('fxheart', '올라오는 이미지', redo)
+          : h('div', { class: 'row2' }, h('input', { class: 'grow', value: Hh.text, maxlength: 8, placeholder: '♥, ✿, ★', oninput: (e) => upH({ text: e.target.value }) }),
+              h('input', { type: 'color', title: '색', value: Hh.color, oninput: (e) => upH({ color: e.target.value }) })),
+        sl('크기', Hh, upH, 'size', 10, 48, 'px'), sl('가로', Hh, upH, 'x', -50, 50, '%'), sl('세로', Hh, upH, 'y', -50, 50, '%'),
+        h('button', { type: 'button', class: 'ghost', onclick: () => api.testHeart && api.testHeart() }, '미리보기 (캐릭터에 바로 나와요)')] : [])];
   } else {
     pane = [
       h('div', { class: 'fxHead' }, B.an !== false ? modeSeg(B.anMode, (v) => { upB({ anMode: v }); redo(); }) : h('span'), toggle(B.an !== false, (v) => { upB({ an: v }); redo(); })),
@@ -154,7 +165,7 @@ function renderChar() {
         sl('크기', B, upB, 'as', 16, 72, 'px'), sl('가로', B, upB, 'ax', -50, 90, '%'), sl('세로', B, upB, 'ay', -60, 60, '%'),
         h('button', { type: 'button', class: 'ghost', onclick: () => api.testAngry() }, '미리보기 (캐릭터에 바로 나와요)')] : [])];
   }
-  box.append(h('h3', { class: 'secT' }, '효과'), h('div', { class: 'fx' }, h('div', { class: 'fxTabs' }, tabBtn('rest', '휴식 중'), tabBtn('anger', '화났을 때')), h('div', { class: 'fxPane' }, pane)));
+  box.append(h('h3', { class: 'secT' }, '효과'), h('div', { class: 'fx' }, h('div', { class: 'fxTabs' }, tabBtn('rest', '휴식 중'), tabBtn('anger', '화났을 때'), tabBtn('heart', '쓰다듬을 때')), h('div', { class: 'fxPane' }, pane)));
 }
 
 const LINE_DEFS = [['nag1', '잔소리 1단계 (슬쩍)'], ['nag2', '잔소리 2단계 (흔들흔들)'], ['nag3', '잔소리 3단계 (화남)'], ['praise', '딴짓 끝내고 돌아왔을 때'], ['click', '클릭했을 때'], ['idle', '가끔 혼잣말'], ['pet', '쓰다듬을 때'], ['brush', '쓰다듬는데 뿌리칠 때 (화난 상태)'], ['rest', '5분 쉬는 중']];

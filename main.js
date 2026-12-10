@@ -25,12 +25,13 @@ function loadData() {
 }
 
 // ===== 캐릭터 설정 (이미지 / 크기) =====
-const SLOTS = ['normal', 'blink', 'happy', 'shock', 'angry', 'pet', 'rest', 'fxrest', 'fxanger'];   // fxrest/fxanger: 휴식(z)·빠직 효과를 이미지로 바꿀 때
+const SLOTS = ['normal', 'blink', 'happy', 'shock', 'angry', 'pet', 'rest', 'fxrest', 'fxanger', 'fxheart'];   // fxrest/fxanger: 휴식(z)·빠직 효과를 이미지로 바꿀 때
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const settingsPath = () => path.join(app.getPath('userData'), 'pet-settings.json');
 const DEFAULT_WORDS = 'youtube, 유튜브, netflix, 넷플릭스, tving, 티빙, wavve, 웨이브, instagram, 인스타그램, facebook, tiktok, 틱톡, twitch, 트위치, chzzk, 치지직, webtoon, 웹툰, namu.wiki, 나무위키, dcinside, 디시인사이드, fmkorea, 에펨코리아, reddit, twitter, 트위터, x.com, / x, 엑스, threads, 스레드, steam, 스팀, league of legends';
 const DEFAULT_ALLOW = 'playlist, 플레이리스트, 노래, 음악, 가사, lyrics, official audio, official mv, m/v, mv, 뮤비, 노동요, lofi, lo-fi, bgm, instrumental, ost, 피아노, 재즈, jazz, 클래식, classical, 앨범, album, youtube music, 커버, cover, 라이브 클립, live clip, official, audio, ft., feat., 신곡, 음원, 노래방, 라이브, 1시간, 1hour, 무대, 직캠, 콘서트, concert, 연주, 악보, 팝송, 케이팝, k-pop, kpop, 발라드, 힙합';
 const DEFAULT_NAG = { enabled: true, mode: 'normal', words: DEFAULT_WORDS, allow: DEFAULT_ALLOW, kill: 0, flash: 2, sound: 3 };
+const DEFAULT_HEART = { on: true, mode: 'text', text: '♥', size: 18, x: 0, y: 0, color: '#ff5d7a' };   // 쓰다듬을 때 올라오는 하트
 const DEFAULT_REST = { on: true, mode: 'text', text: 'z', size: 22, x: 62, y: -8, color: '#9a9a9a' };   // 휴식 중 떠오르는 z z z 효과
 const DEFAULT_BUBBLE = { bg: '#ffffff', color: '#111111', border: '#111111', bw: 1, size: 14, radius: 14, pattern: 'none', anMode: 'text', anText: '💢', pc: '#111111', po: 12, ps: 10, angryShape: 'burst', an: true, ax: 26, ay: -4, as: 34 };
 const DEFAULT_LINES = {
@@ -55,6 +56,7 @@ function loadSettings() {
   }
   s.bubble = Object.assign({}, DEFAULT_BUBBLE, s.bubble || {});
   s.rest = Object.assign({}, DEFAULT_REST, s.rest || {});
+  s.heart = Object.assign({}, DEFAULT_HEART, s.heart || {});
   if (s.bubble.font) { delete s.bubble.font; if (s.bubble.size >= 16) s.bubble.size = DEFAULT_BUBBLE.size; } // 손글씨 폰트 제거 → Pretendard 통일
   s.lines = Object.assign({}, DEFAULT_LINES, s.lines || {});
   return s;
@@ -68,7 +70,7 @@ function resolveSettings() {
       images[k] = 'data:' + (MIME[path.extname(p).toLowerCase()] || 'image/png') + ';base64,' + fs.readFileSync(p).toString('base64');
     }
   }
-  return { images, size: s.size || 120, rest: s.rest, nag: s.nag, bubble: s.bubble, lines: s.lines };
+  return { images, size: s.size || 120, rest: s.rest, heart: s.heart, nag: s.nag, bubble: s.bubble, lines: s.lines };
 }
 function broadcastSettings() {
   const r = resolveSettings();
@@ -411,6 +413,8 @@ ipcMain.on('raise-now', endBehind);
 ipcMain.on('set-nag', (_e, patch) => {
   const st = loadSettings(); st.nag = Object.assign({}, st.nag, patch); saveSettings(st); nagCfg = st.nag; broadcastSettings();
 });
+ipcMain.on('set-heart', (_e, patch) => { const st = loadSettings(); st.heart = Object.assign({}, DEFAULT_HEART, st.heart, patch); saveSettings(st); broadcastSettings(); });
+ipcMain.on('test-heart', () => { if (win && !win.isDestroyed()) win.webContents.send('nag', { level: -1, heart: true, text: '', flash: false, sound: false }); });
 ipcMain.on('set-rest', (_e, patch) => { const st = loadSettings(); st.rest = Object.assign({}, DEFAULT_REST, st.rest, patch); saveSettings(st); broadcastSettings(); });
 ipcMain.on('set-bubble', (_e, patch) => {
   const st = loadSettings(); st.bubble = Object.assign({}, st.bubble, patch); saveSettings(st); broadcastSettings();

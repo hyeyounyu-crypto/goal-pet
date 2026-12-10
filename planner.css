@@ -464,7 +464,7 @@ hr.sep { border:0; border-top:1px solid var(--line); margin:18px 0 14px; }
 #charBox .hint { margin:10px 0 14px; }
 #charBox > .ghost { margin:0 0 6px; }
 .fx { display:flex; gap:16px; align-items:flex-start; margin-top:10px; }
-.fxTabs { display:flex; flex-direction:column; gap:6px; width:96px; flex:none; }
+.fxTabs { display:flex; flex-direction:column; gap:6px; width:108px; flex:none; }
 .fxTabs { gap:2px; }
 .fxTabs button { border:0; border-left:3px solid transparent; background:none; border-radius:0; padding:8px 4px 8px 10px; font-size:13px; font-weight:500; color:#9a9a9a; text-align:left; cursor:pointer; transition:color .15s,border-color .15s; }
 .fxTabs button:hover { color:#555; }
