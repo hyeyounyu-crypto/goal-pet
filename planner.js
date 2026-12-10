@@ -610,25 +610,7 @@ $('today').onclick = () => { anchor = new Date(); render(); };
 let sideOff = true; // 기본: 접힘 (라벨만 보임)
 try { const v = localStorage.getItem('sideOff'); if (v !== null) sideOff = v === '1'; } catch (e) { /* ignore */ }
 const applySide = () => document.body.classList.toggle('side-off', sideOff);
-let sctx = null;
-function swoosh(open) {                         // 종이 스치는 소리: 얇고 높은 공기소리 + 빠르게 떨리는 크기(바삭한 결)
-  try {
-    sctx = sctx || new (window.AudioContext || window.webkitAudioContext)();
-    const sr = sctx.sampleRate, dur = open ? 0.34 : 0.26, len = Math.floor(sr * dur), buf = sctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const s = sctx.createBufferSource(); s.buffer = buf;
-    const hp = sctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 4200;
-    const bp = sctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
-    const t = sctx.currentTime; bp.frequency.setValueAtTime(open ? 5200 : 8000, t); bp.frequency.linearRampToValueAtTime(open ? 8000 : 5200, t + dur);
-    const g = sctx.createGain(), peak = open ? 0.16 : 0.11;
-    for (let k = 0; k <= dur; k += 0.012) {             // 12ms마다 살짝 다른 크기 → 구겨지는 결
-      const x = k / dur, env = Math.sin(Math.PI * Math.min(1, x * (open ? 1.1 : 1.3))) ;
-      g.gain.setValueAtTime(Math.max(0, env) * peak * (0.35 + Math.random() * 0.65), t + k);
-    }
-    s.connect(hp); hp.connect(bp); bp.connect(g); g.connect(sctx.destination); s.start(t); s.stop(t + dur + 0.02);
-  } catch (e) { /* 소리 실패는 무시 */ }
-}
-const setSide = (off) => { if (off !== sideOff) swoosh(!off); sideOff = off; try { localStorage.setItem('sideOff', off ? '1' : '0'); } catch (e) { /* ignore */ } applySide(); };
+const setSide = (off) => { sideOff = off; try { localStorage.setItem('sideOff', off ? '1' : '0'); } catch (e) { /* ignore */ } applySide(); };
 $('sideTab').onclick = () => setSide(!sideOff);
 document.addEventListener('mousedown', (e) => { if (!sideOff && !e.target.closest('#side') && !e.target.closest('dialog')) setSide(true); });
 applySide();

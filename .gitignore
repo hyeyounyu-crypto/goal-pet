@@ -1,3 +1,8 @@
 node_modules/
 dist/
 nag-debug.txt
+target/
+gen/
+tauri-spike/src-tauri/icons/
+tauri-spike/
+.github/workflows/tauri-spike.yml
