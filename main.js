@@ -36,8 +36,8 @@ const DEFAULT_REST = { on: true, mode: 'text', text: 'z', size: 22, x: 62, y: -8
 const DEFAULT_BUBBLE = { bg: '#ffffff', color: '#111111', border: '#111111', bw: 1, size: 14, radius: 14, pattern: 'none', anMode: 'text', anText: '💢', pc: '#111111', po: 12, ps: 10, angryShape: 'burst', an: true, ax: 26, ay: -4, as: 34 };
 const DEFAULT_LINES = {
   nag1: ['어? 뭐 보고 있어 👀', '잠깐, 그거 목표랑 상관있는 거야?', '{app}… 지금 봐도 되는 거야?'],
-  nag2: ['오늘 목표 "{task}" 잊은 거 아니지?', '슬슬 돌아가자… "{task}" 하러!', '{n}분째 딴짓이야 🤨'],
-  nag3: ['야!! {app} 그만 보고 "{task}" 해!!', '진짜 화낼 거야!! 지금 당장 돌아와!', '{n}분이나 놀았어!! 목표는 언제 할 건데!!'],
+  nag2: ['오늘 목표 "{task}" 잊은 거 아니지?', '슬슬 돌아가자… "{task}" 하러!', '{n}분째 딴짓이야 🤨', '아직 할 일이 {left}개나 남았어!'],
+  nag3: ['야!! {app} 그만 보고 "{task}" 해!!', '진짜 화낼 거야!! 지금 당장 돌아와!', '{n}분이나 놀았어!! 목표는 언제 할 건데!!', '{left}개나 남았다고!! "{task}"부터 해!!'],
   praise: ['돌아왔네! 잘했어 👏', '좋아, 다시 집중!', '그래 그거야~'],
   click: ['또잉!', '또잉또잉!', '으앗!', '꺄!', '뾰잉~'],
   idle: ['오늘 목표 뭐였지?', '집중~ 집중~', '물 마셨어?', '나 여기 있다!', '심심해…'],
@@ -213,7 +213,8 @@ function nagContext() {
 function sendNag(level, hit, ctx) {
   if (!win || win.isDestroyed()) return;
   const text = pick(getLines('nag' + level))
-    .replace('{app}', NAME_KO[hit] || hit).replace('{task}', ctx.undone[0].title).replace('{n}', Math.max(1, Math.round(nag.offReal / 60)));
+    .replace(/\{app\}/g, NAME_KO[hit] || hit).replace(/\{n\}/g, Math.max(1, Math.round(nag.offReal / 60)))
+    .replace(/\{left\}/g, ctx.undone.length).replace(/\{task\}/g, () => pick(ctx.undone.map((t) => t.title)));   // {task}: 남은 할 일 중 무작위 하나 / {left}: 남은 개수
   const on = (v) => v > 0 && level >= v;           // 화면 번쩍/소리: 설정한 단계 이상일 때
   win.webContents.send('nag', { level, text, flash: on(nagCfg.flash), sound: on(nagCfg.sound) });
 }

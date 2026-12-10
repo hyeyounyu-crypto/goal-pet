@@ -5,6 +5,6 @@ const run = (c) => { console.log('> ' + c); execSync(c, { stdio: 'inherit' }); }
 const msg = (process.argv.slice(2).join(' ') || '업데이트').replace(/"/g, '');
 run('git add -A');
 try { execSync('git diff --cached --quiet'); console.log('(커밋할 변경 없음)'); } catch { run(`git commit -m "${msg}"`); }
-run('npm version patch -m "v%s"');     // package.json 버전 올리고 v1.0.x 태그 생성
+run(`npm version patch -m "v%s: ${msg}"`);     // package.json 버전 올리고 v1.0.x 태그 생성
 run('git push --follow-tags');
 console.log('\n완료! GitHub 저장소의 Actions 탭에서 빌드가 돌아가는 걸 볼 수 있어요.');

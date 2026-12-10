@@ -202,7 +202,7 @@ function renderLines() {
     });
     box.append(h('label', null, label, ta));
   }
-  box.append(h('div', { class: 'hint' }, '한 줄에 멘트 하나, 랜덤으로 골라 말해요. 잔소리에는 {task}(오늘 할 일) {app}(보던 앱) {n}(분)을 쓸 수 있어요.'),
+  box.append(h('div', { class: 'hint' }, '한 줄에 멘트 하나, 랜덤으로 골라 말해요. 잔소리에는 {task}(남은 할 일 중 하나) {left}(남은 개수) {app}(보던 앱) {n}(분)을 쓸 수 있어요.'),
     h('button', { type: 'button', class: 'ghost', onclick: async () => { const s = await api.setLines('reset'); settings.lines = s.lines; renderLines(); } }, '멘트 기본값으로'));
 }
 
