@@ -116,7 +116,7 @@ function renderChar() {
   // ── 3. 효과 (왼쪽 버튼으로 휴식 / 화남 전환) ──
   const R = Object.assign({ on: true, mode: 'text', text: 'z', size: 22, x: 62, y: -8, color: '#9a9a9a' }, settings.rest || {});
   const B = Object.assign({ an: true, anMode: 'text', anText: '💢', as: 34, ax: 26, ay: -4 }, settings.bubble || {});
-  const Hh = Object.assign({ on: true, mode: 'text', text: '♥', size: 18, x: 0, y: 0, color: '#ff5d7a' }, settings.heart || {});
+  const Hh = Object.assign({ on: true, mode: 'text', text: '♥', size: 18, x: 0, y: 0, color: '#111111' }, settings.heart || {});
   const upH = (q) => { settings.heart = Object.assign({}, settings.heart, q); api.setHeart(q); };
   const upR = (q) => { settings.rest = Object.assign({}, settings.rest, q); api.setRest(q); };
   const upB = (q) => { settings.bubble = Object.assign({}, settings.bubble, q); api.setBubble(q); };

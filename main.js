@@ -31,7 +31,7 @@ const settingsPath = () => path.join(app.getPath('userData'), 'pet-settings.json
 const DEFAULT_WORDS = 'youtube, 유튜브, netflix, 넷플릭스, tving, 티빙, wavve, 웨이브, instagram, 인스타그램, facebook, tiktok, 틱톡, twitch, 트위치, chzzk, 치지직, webtoon, 웹툰, namu.wiki, 나무위키, dcinside, 디시인사이드, fmkorea, 에펨코리아, reddit, twitter, 트위터, x.com, / x, 엑스, threads, 스레드, steam, 스팀, league of legends';
 const DEFAULT_ALLOW = 'playlist, 플레이리스트, 노래, 음악, 가사, lyrics, official audio, official mv, m/v, mv, 뮤비, 노동요, lofi, lo-fi, bgm, instrumental, ost, 피아노, 재즈, jazz, 클래식, classical, 앨범, album, youtube music, 커버, cover, 라이브 클립, live clip, official, audio, ft., feat., 신곡, 음원, 노래방, 라이브, 1시간, 1hour, 무대, 직캠, 콘서트, concert, 연주, 악보, 팝송, 케이팝, k-pop, kpop, 발라드, 힙합';
 const DEFAULT_NAG = { enabled: true, mode: 'normal', words: DEFAULT_WORDS, allow: DEFAULT_ALLOW, kill: 0, flash: 2, sound: 3 };
-const DEFAULT_HEART = { on: true, mode: 'text', text: '♥', size: 18, x: 0, y: 0, color: '#ff5d7a' };   // 쓰다듬을 때 올라오는 하트
+const DEFAULT_HEART = { on: true, mode: 'text', text: '♥', size: 18, x: 0, y: 0, color: '#111111' };   // 쓰다듬을 때 올라오는 하트
 const DEFAULT_REST = { on: true, mode: 'text', text: 'z', size: 22, x: 62, y: -8, color: '#9a9a9a' };   // 휴식 중 떠오르는 z z z 효과
 const DEFAULT_BUBBLE = { bg: '#ffffff', color: '#111111', border: '#111111', bw: 1, size: 14, radius: 14, pattern: 'none', anMode: 'text', anText: '💢', pc: '#111111', po: 12, ps: 10, angryShape: 'burst', an: true, ax: 26, ay: -4, as: 34 };
 const DEFAULT_LINES = {
@@ -475,10 +475,25 @@ ipcMain.on('set-size', (_e, size) => {
 });
 
 app.setAppUserModelId('com.goalpet.app');   // 작업표시줄에 앱 아이콘이 제대로 묶여 보이게
+// 자동 업데이트: 설치된 앱에서만 GitHub Releases의 새 버전을 확인해요 (개발 중 npm start에서는 꺼져 있어요)
+function setupUpdater() {
+  if (!app.isPackaged) return;
+  let au; try { au = require('electron-updater').autoUpdater; } catch (e) { return; }
+  au.autoDownload = true; au.autoInstallOnAppQuit = true;
+  au.on('error', () => { /* 인터넷이 없거나 일시적인 오류는 조용히 넘어가요 */ });
+  au.on('update-downloaded', (info) => {
+    dialog.showMessageBox({ type: 'info', buttons: ['지금 업데이트', '나중에'], defaultId: 0, cancelId: 1, title: 'Goal Pet',
+      message: `새 버전 ${info.version}이 준비됐어요`, detail: '지금 다시 시작해서 업데이트할까요?\n"나중에"를 누르면 앱을 끌 때 자동으로 업데이트돼요.' })
+      .then((r) => { if (r.response === 0) au.quitAndInstall(false, true); });
+  });
+  const check = () => { try { au.checkForUpdates().catch(() => {}); } catch (e) { /* ignore */ } };
+  setTimeout(check, 15000); setInterval(check, 6 * 3600 * 1000);
+}
 app.whenReady().then(() => {
   cachedData = loadData(); nagCfg = loadSettings().nag;
   createPet();
   startTracker();
+  setupUpdater();
   setInterval(() => raisePet(false), 3000);
   powerMonitor.on('unlock-screen', () => popPet(true));
   powerMonitor.on('resume', () => popPet(true));

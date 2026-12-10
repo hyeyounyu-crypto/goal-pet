@@ -529,7 +529,7 @@ function furSound() {                       // 털 쓸리는 소리: 짧은 노�
     s.connect(f); f.connect(g); g.connect(actx.destination); s.start();
   } catch (e) { /* 소리 실패는 무시 */ }
 }
-let heartCfg = { on: true, mode: 'text', text: '♥', size: 18, x: 0, y: 0, color: '#ff5d7a' };
+let heartCfg = { on: true, mode: 'text', text: '♥', size: 18, x: 0, y: 0, color: '#111111' };
 function heartUp() {
   if (!heartCfg.on) return;
   const el = document.createElement('div'); el.className = 'heart'; el.style.fontSize = heartCfg.size + 'px'; el.style.color = heartCfg.color;

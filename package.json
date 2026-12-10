@@ -52,6 +52,22 @@
     },
     "directories": {
       "output": "dist"
-    }
+    },
+    "compression": "maximum",
+    "electronLanguages": [
+      "ko",
+      "en-US"
+    ],
+    "asar": true,
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "hyeyounyu-crypto",
+        "repo": "goal-pet"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
   }
 }
