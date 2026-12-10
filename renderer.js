@@ -525,7 +525,7 @@ function furSound() {                       // 털 쓸리는 소리: 짧은 노�
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
     const s = actx.createBufferSource(); s.buffer = buf;
     const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2200 + Math.random() * 900; f.Q.value = 0.7;
-    const g = actx.createGain(); g.gain.value = 0.22;
+    const g = actx.createGain(); g.gain.value = 0.08;
     s.connect(f); f.connect(g); g.connect(actx.destination); s.start();
   } catch (e) { /* 소리 실패는 무시 */ }
 }
