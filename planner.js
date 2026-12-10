@@ -76,6 +76,8 @@ function renderStats() {
 // ---------- 사이드바 ----------
 function renderCats() {
   const ts = tasksInRange(), ul = $('cats'); ul.textContent = '';
+  ul.append(h('li', { class: 'allcat' + (filterCat === null ? ' on' : ''), onclick: () => { filterCat = null; render(); } },      // 기본: 전체 보기
+    h('span', { class: 'dot all' }), h('span', { class: 'nm' }, '전체'), h('span', { class: 'cnt' }, `${ts.filter((t) => t.done).length}/${ts.length}`)));
   for (const c of data.categories) {
     const mine = ts.filter((t) => t.cat === c.id);
     ul.append(h('li', { class: filterCat === c.id ? 'on' : '', onclick: () => { filterCat = filterCat === c.id ? null : c.id; render(); } },

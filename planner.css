@@ -508,3 +508,10 @@ hr.sep { border:0; border-top:1px solid var(--line); margin:18px 0 14px; }
 .cell .mtrack i { display:block; height:100%; background:#bdbdbd; border-radius:2px; transition:width .3s; }
 .cell .mtrack.full i { background:var(--ink); }
 .cell .mstamp { display:grid; place-items:center; width:18px; height:18px; border-radius:50%; background:var(--ink); color:#fff; font-size:11px; font-weight:800; right:8px; top:8px; }
+
+/* 카테고리 목록 맨 위 '전체' */
+#cats .allcat .dot.all { background:none; border:2px solid var(--ink); box-sizing:border-box; }
+#cats .allcat .catedit { display:none; }
+
+/* 스크롤 힌트 그림자는 쓰지 않아요 */
+.tasks::before, .tasks::after, .mtasks::before, .mtasks::after, main::before, main::after, aside::before, aside::after { display:none !important; }

@@ -480,8 +480,14 @@ function setupUpdater() {
   if (!app.isPackaged) return;
   let au; try { au = require('electron-updater').autoUpdater; } catch (e) { return; }
   au.autoDownload = true; au.autoInstallOnAppQuit = true;
-  au.on('error', () => { /* 인터넷이 없거나 일시적인 오류는 조용히 넘어가요 */ });
+  const logUp = (s) => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'update.log'), new Date().toLocaleString() + '  ' + s + '\n'); } catch (e) { /* ignore */ } };   // 업데이트가 안 될 때 원인 확인용
+  logUp('앱 시작 v' + app.getVersion());
+  au.on('checking-for-update', () => logUp('새 버전 확인 중'));
+  au.on('update-available', (i) => logUp('새 버전 발견 ' + i.version));
+  au.on('update-not-available', (i) => logUp('최신 버전이에요 (' + i.version + ')'));
+  au.on('error', (e) => logUp('오류: ' + (e && e.message ? e.message : e)));   // 인터넷이 없거나 일시적인 오류는 조용히 넘어가요
   au.on('update-downloaded', (info) => {
+    logUp('다운로드 완료 ' + info.version);
     dialog.showMessageBox({ type: 'info', buttons: ['지금 업데이트', '나중에'], defaultId: 0, cancelId: 1, title: 'Goal Pet',
       message: `새 버전 ${info.version}이 준비됐어요`, detail: '지금 다시 시작해서 업데이트할까요?\n"나중에"를 누르면 앱을 끌 때 자동으로 업데이트돼요.' })
       .then((r) => { if (r.response === 0) au.quitAndInstall(false, true); });
