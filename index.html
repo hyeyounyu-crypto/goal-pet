@@ -8,6 +8,8 @@
   html, body { margin:0; height:100%; overflow:hidden; background:transparent; user-select:none; }
   #pet { position:absolute; left:0; top:0; width:120px; height:120px; transform-origin:60px 120px; cursor:grab; will-change:transform; }
   #pet.dragging { cursor:grabbing; }
+  #shadow { position:absolute; left:0; top:0; width:0; height:0; pointer-events:none; opacity:0; border-radius:50%; filter:blur(1.6px); will-change:transform,opacity;
+    background:radial-gradient(closest-side, rgba(0,0,0,.38) 0%, rgba(0,0,0,.24) 38%, rgba(0,0,0,.08) 72%, rgba(0,0,0,0) 100%); }
   /* 바닥 그림자: 발 닿는 곳이 가장 진하고 아래·바깥으로 갈수록 부드럽게 흐려짐 (어떤 이미지든 공통) */
   #flip { width:100%; height:100%; transform-origin:50% 50%; }
   svg { width:100%; height:100%; display:block; overflow:visible; }
@@ -59,6 +61,7 @@
   <div id="bubble"></div>
   <div id="anger"><span>💢</span></div>
   <div id="zzz"></div>
+  <div id="shadow"></div>
   <div id="pet">
     <div id="flip">
       <img id="skin" alt="" draggable="false">

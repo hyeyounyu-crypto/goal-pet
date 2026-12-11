@@ -116,11 +116,30 @@ function measureSkin(src) {
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, w, h);
       const d = cx.getImageData(0, 0, w, h).data; let r0 = 0;
       outer: for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) if (d[(yy * w + xx) * 4 + 3] > 20) { r0 = yy; break outer; }
-      metaCache[src] = { iw: im.naturalWidth, ih: im.naturalHeight, r0: (r0 / h) * im.naturalHeight };
-    } catch (e) { metaCache[src] = { iw: im.naturalWidth, ih: im.naturalHeight, r0: 0 }; }
+      let r1 = h - 1; outer2: for (let yy = h - 1; yy >= 0; yy--) for (let xx = 0; xx < w; xx++) if (d[(yy * w + xx) * 4 + 3] > 20) { r1 = yy; break outer2; }
+      const band = Math.max(2, Math.round((r1 - r0 + 1) * 0.12)); let mn = w, mx = -1;      // 바닥에 닿는 부분(맨 아래 12%)의 가로 범위 → 그림자 크기·위치
+      for (let yy = Math.max(0, r1 - band + 1); yy <= r1; yy++) for (let xx = 0; xx < w; xx++) if (d[(yy * w + xx) * 4 + 3] > 20) { if (xx < mn) mn = xx; if (xx > mx) mx = xx; }
+      if (mx < 0) { mn = 0; mx = w - 1; }
+      metaCache[src] = { iw: im.naturalWidth, ih: im.naturalHeight, r0: (r0 / h) * im.naturalHeight, pad: ((h - 1 - r1) / h) * im.naturalHeight, cx: (mn + mx + 1) / 2 / w, bw: (mx - mn + 1) / w };
+    } catch (e) { metaCache[src] = { iw: im.naturalWidth, ih: im.naturalHeight, r0: 0, pad: 0, cx: 0.5, bw: 0.6 }; }
     if (skinSrc === src) skinMeta = metaCache[src];
   };
   im.src = src;
+}
+const shadowEl = document.getElementById('shadow');
+function updateShadow() {                              // 바닥 그림자: 이미지의 '발 닿는 곳' 모양을 따라 자리·크기가 정해지고, 뛰면 작아지며 옅어짐
+  let pad, cxp, wp;
+  if (skinMeta && skinEl.style.display !== 'none') {
+    const sc = Math.min(SIZE / skinMeta.iw, SIZE / skinMeta.ih), dw = skinMeta.iw * sc;
+    pad = skinMeta.pad * sc; cxp = (SIZE - dw) / 2 + skinMeta.cx * dw; wp = skinMeta.bw * dw;
+  } else { pad = (SIZE * 8) / 120; cxp = SIZE / 2; wp = (SIZE * 70) / 120; }
+  const lift = Math.max(0, floorY() - y), k = Math.min(1, lift / (SIZE * 1.2));
+  const po = parseFloat(petEl.style.opacity); const vis = (isNaN(po) ? 1 : po) * Math.max(0, 1 - peek / (SIZE * 0.5));
+  const w = Math.max(SIZE * 0.36, Math.min(SIZE * 1.1, wp * 1.3)) * (1 - 0.5 * k) * Math.min(1.2, sx), h = Math.max(7, w * 0.22);
+  const cx = x + facing * (cxp - SIZE / 2), gy = floorY() - pad - h * 0.12 + 1;
+  shadowEl.style.width = w + 'px'; shadowEl.style.height = h + 'px';
+  shadowEl.style.transform = `translate(${cx - w / 2}px, ${gy - h / 2}px)`;
+  shadowEl.style.opacity = (vis * (1 - 0.7 * k)).toFixed(3);
 }
 function topInset() {                                  // 캐릭터 칸 위에서 실제 모양 맨 위까지의 거리(px)
   if (skinMeta && skinEl.style.display !== 'none') {
@@ -497,6 +516,7 @@ function frame(now) {
   const shk = shakeT > 0 ? Math.sin(now / 28) * 7 * Math.min(1, shakeT) : 0;
   petEl.style.transform = `translate(${x - SIZE / 2}px, ${y - SIZE + peek}px) rotate(${rot + shk}deg) scale(${sx}, ${sy})`;
   flipEl.style.transform = `scaleX(${facing})`;
+  updateShadow();
   svgEl.style.setProperty('--f', facing);
   zzzEl.style.transform = `translate(${x - SIZE / 2 + (SIZE * zzzCfg.x) / 100}px, ${y - (SIZE - topInset()) * sy + (SIZE * zzzCfg.y) / 100}px)`;
   angerEl.style.transform = `translate(${x - angerCfg.s / 2 + (SIZE * angerCfg.x) / 100}px, ${y - SIZE * sy + (SIZE * angerCfg.y) / 100 - angerCfg.s / 2}px)`;
